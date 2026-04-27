@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎯 AI Knowledge Blitz</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',sans-serif;background:linear-gradient(135deg,#1a0a2e,#2d1b69,#0d1f3c);min-height:100vh;display:flex;align-items:center;justify-content:center;color:#fff}
+.container{width:100%;max-width:720px;padding:20px}
+.card{background:rgba(255,255,255,.06);border-radius:16px;padding:30px;border:1px solid rgba(255,255,255,.1)}
+h1{text-align:center;font-size:26px}
+.sub{text-align:center;color:#c77dff;font-size:12px;letter-spacing:2px;text-transform:uppercase;margin-bottom:22px}
+.screen{display:none}.screen.active{display:block}
+.btn{display:block;margin:18px auto 0;background:#7209b7;color:#fff;border:none;padding:13px 36px;border-radius:30px;font-size:15px;font-weight:700;cursor:pointer;text-transform:uppercase;letter-spacing:1px}
+.btn:hover{transform:scale(1.05)}
+
+/* Progress */
+.prog{width:100%;height:6px;background:rgba(255,255,255,.1);border-radius:3px;margin-bottom:18px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,#7209b7,#c77dff);border-radius:3px;transition:width .4s}
+
+/* Timer */
+.timer-wrap{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.timer-track{flex:1;height:8px;background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden}
+.timer-fill{height:100%;border-radius:4px;transition:width .1s linear;background:#c77dff}
+.timer-fill.warn{background:#f77f00}.timer-fill.danger{background:#e63946}
+.timer-text{font-size:14px;font-weight:700;color:#ffd700;min-width:30px;text-align:right}
+
+/* Question */
+.q-num{font-size:11px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.q-text{font-size:17px;font-weight:600;margin-bottom:16px;line-height:1.5}
+.opts{display:grid;gap:9px}
+.opt{background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.12);border-radius:10px;padding:12px 15px;color:#fff;font-size:14px;cursor:pointer;text-align:left;transition:all .2s}
+.opt:hover:not(:disabled){background:rgba(114,9,183,.2);border-color:#7209b7;transform:translateX(4px)}
+.opt.correct{background:rgba(45,198,83,.3);border-color:#2dc653}
+.opt.wrong{background:rgba(230,57,70,.3);border-color:#e63946}
+.opt:disabled{cursor:default;opacity:.7}
+
+/* Streak */
+.streak{position:fixed;top:20px;right:20px;background:rgba(0,0,0,.6);border:1px solid rgba(255,215,0,.3);border-radius:10px;padding:8px 16px;font-size:13px;z-index:50;display:none}
+
+/* Bonus */
+.bonus-box{background:rgba(199,125,255,.08);border:2px dashed rgba(199,125,255,.3);border-radius:12px;padding:20px;margin-bottom:18px}
+.bonus-box textarea{width:100%;min-height:120px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:12px;color:#fff;font-size:14px;font-family:inherit;resize:vertical}
+.bonus-box textarea::placeholder{color:rgba(255,255,255,.25)}
+
+/* Results */
+.score-big{text-align:center;font-size:50px;font-weight:800;color:#c77dff;margin:12px 0}
+.brow{display:table;width:100%;max-width:380px;margin:0 auto 16px}
+.brow-r{display:table-row}
+.brow-r div{display:table-cell;padding:5px 0;font-size:13px}
+.brow-r div:last-child{text-align:right;color:#ffd700;font-weight:700}
+
+.form-group{margin-bottom:12px}
+.form-group label{display:block;font-size:13px;color:rgba(255,255,255,.6);margin-bottom:4px}
+.form-group input{width:100%;padding:10px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-size:14px}
+#submitMsg{text-align:center;margin-top:12px;font-size:13px;color:#2dc653;display:none}
+
+/* Overlay */
+.overlay{position:fixed;top:0;left:0;right:0;bottom:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.65);z-index:100}
+.overlay.active{display:flex}
+.overlay-text{font-size:50px;animation:ovPop .6s ease-out}
+@keyframes ovPop{0%{transform:scale(0);opacity:0}60%{transform:scale(1.3)}100%{transform:scale(1);opacity:1}}
+</style>
+</head>
+<body>
+
+<div class="streak" id="streak">🔥 Streak: <span id="streakCount">0</span></div>
+<div class="overlay" id="overlay"><div class="overlay-text" id="overlayText"></div></div>
+
+<div class="container">
+
+<!-- ===== START ===== -->
+<div class="screen active" id="startScreen"><div class="card">
+  <h1>🎯 AI Knowledge Blitz</h1>
+  <div class="sub">Tuesday Challenge</div>
+  <div style="text-align:center;font-size:50px;margin:12px 0;">🤖</div>
+  <div style="text-align:center;line-height:1.8;color:rgba(255,255,255,.8);font-size:14px;">
+    <b style="color:#c77dff;">⚡ Speed Round:</b> 15 rapid-fire AI questions (12s each!)<br>
+    <b style="color:#c77dff;">🧠 Question 16:</b> Open question — propose an AI/automation idea for your SC<br><br>
+    🔥 <b>Streak bonus:</b> consecutive correct = extra points!<br>
+    ⏱ <b>Speed bonus:</b> faster = more points!<br><br>
+    <span style="font-size:12px;color:rgba(255,255,255,.45);">🏆 Highest total score wins · Bonus round judged manually (up to 20 pts)</span>
+  </div>
+  <button class="btn" onclick="startGame()">🧠 START BLITZ!</button>
+</div></div>
+
+<!-- ===== QUIZ ===== -->
+<div class="screen" id="quizScreen"><div class="card">
+  <div class="prog"><div class="prog-fill" id="progress"></div></div>
+  <div style="display:inline-block;background:rgba(114,9,183,.2);border:1px solid #7209b7;padding:3px 12px;border-radius:15px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;">⚡ Speed Round</div>
+  <div class="timer-wrap">
+    <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+    <div class="timer-text" id="timerText">12</div>
+  </div>
+  <div class="q-num" id="qNum"></div>
+  <div class="q-text" id="qText"></div>
+  <div class="opts" id="opts"></div>
+</div></div>
+
+<!-- ===== BONUS ===== -->
+<div class="screen" id="bonusScreen"><div class="card">
+  <div style="display:inline-block;background:rgba(255,215,0,.12);border:1px solid rgba(255,215,0,.3);padding:3px 12px;border-radius:15px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#ffd700;margin-bottom:14px;">🧠 Question 16 — Open Answer</div>
+  <h2 style="margin-bottom:14px;font-size:18px;">AI &amp; Automation in Your SC</h2>
+  <div class="bonus-box">
+    <div style="font-size:14px;font-weight:600;line-height:1.6;margin-bottom:14px;" id="bonusScenario"></div>
+    <textarea id="bonusAnswer" placeholder="Write your answer here..."></textarea>
+  </div>
+  <div style="font-size:11px;color:rgba(255,255,255,.35);text-align:center;margin-bottom:5px;">Judged on: creativity, feasibility, and impact. Up to 20 bonus points!</div>
+  <button class="btn" onclick="submitBonus()">🚀 SUBMIT &amp; SEE RESULTS</button>
+</div></div>
+
+<!-- ===== RESULTS ===== -->
+<div class="screen" id="resultsScreen"><div class="card">
+  <h1>Blitz Complete! 🎉</h1>
+  <div class="sub">Your Scorecard</div>
+  <div class="score-big" id="totalScore"></div>
+  <div class="brow" id="breakdown"></div>
+  <hr style="border-color:rgba(255,255,255,.08);margin:16px 0;">
+  <div class="form-group"><label>Your Alias (Login)</label><input type="text" id="aliasInput" placeholder="e.g. johndoe"></div>
+  <button class="btn" onclick="submitScore()">📤 SUBMIT SCORE</button>
+  <div id="submitMsg"></div>
+</div></div>
+
+</div>
+
+<script>
+const questions = [
+  // 1-10: AI General Knowledge
+  { q: "What does 'LLM' stand for?", opts: ["Large Language Model","Long Learning Memory","Linked Logic Machine","Latent Language Matrix"], ans: 0 },
+  { q: "What is 'hallucination' in AI?", opts: ["When an AI model degrades over time","When AI produces biased outputs","When AI generates false but confident information","When AI fails to respond to a prompt"], ans: 2 },
+  { q: "What is 'prompt engineering'?", opts: ["Designing the architecture of a neural network","Fine-tuning a model with new training data","Building APIs for AI services","Crafting effective inputs to get better AI outputs"], ans: 3 },
+  { q: "What does 'RAG' stand for in AI?", opts: ["Recursive Algorithm Gateway","Reinforced Attention Graph","Retrieval-Augmented Generation","Ranked Answer Grouping"], ans: 2 },
+  { q: "What is a 'token' in the context of LLMs?", opts: ["An API authentication key","A unit of compute on a GPU","A piece of text (word or subword) the model processes","A reward signal during training"], ans: 2 },
+  { q: "What is an AI 'agent'?", opts: ["A supervised learning classifier","An AI that can take actions and make decisions autonomously","A pre-trained model before fine-tuning","A human who labels training data"], ans: 1 },
+  { q: "What is a 'flow' in AI applications?", opts: ["The rate at which data moves through a pipeline","A sequence of connected AI steps that process a task end-to-end","The gradient descent optimisation path","A method for streaming real-time data"], ans: 1 },
+  { q: "What is an AI 'space' or workspace?", opts: ["A virtual GPU cluster for model training","The vector dimensions inside an embedding","An environment where AI models and tools are configured and used together","A sandbox for testing prompts in isolation"], ans: 2 },
+  { q: "What is the main risk of using AI-generated content without review?", opts: ["It may contain inaccurate or hallucinated information","It consumes too many API tokens","It violates copyright in every case","It overwrites your original documents"], ans: 0 },
+  { q: "What is 'fine-tuning' an AI model?", opts: ["Adjusting hyperparameters during initial pre-training","Compressing a model to run on smaller hardware","Filtering out biased data from the training set","Training an existing model on specific data to improve it for a particular task"], ans: 3 },
+  // 11-15: Amazon AI Tools
+  { q: "What is Amazon Q?", opts: ["A generative AI assistant for work built by AWS","An internal queue and ticket management system","A real-time quality metrics dashboard","A query language for DynamoDB"], ans: 0 },
+  { q: "What is Amazon Bedrock?", opts: ["A low-level infrastructure service for EC2 instances","An internal CI/CD deployment pipeline","A managed service to access and build with foundation models from AI21, Anthropic, Meta and more","A data lake storage solution for analytics"], ans: 2 },
+  { q: "What is Atlas at Amazon?", opts: ["A global load balancer for AWS services","An internal knowledge tool that helps Amazonians find information across the company","A mapping service for delivery route planning","A compliance and audit tracking platform"], ans: 1 },
+  { q: "What is Kiro?", opts: ["An internal robotics control system for FCs","A shift scheduling and workforce management tool","A package tracking and sortation dashboard","An AI-powered development environment by Amazon for building software"], ans: 3 },
+  { q: "What makes Kiro different from a regular code editor?", opts: ["It runs entirely in the cloud with no local install","It supports more programming languages than other editors","It has built-in AI agents that can write, test, and debug code for you","It automatically deploys code to production on save"], ans: 2 }
+];
+
+const bonusScenarios = [
+  "💡 QUESTION 16: Imagine you could implement ONE AI or automation solution in your Sortation Center. It could be anything — from smart cameras that detect missorts, to an AI assistant that helps with SOS briefings, to automated volume forecasting for staffing.\n\nDescribe your idea: What problem does it solve? How would it work? What impact would it have on the team and the operation?",
+  "💡 QUESTION 16: Your SC manager gives you a budget to pilot ONE AI project. You can choose between: (A) An AI system that predicts package volume per lane 2 hours ahead, (B) A computer vision system that detects damaged packages on the belt, or (C) An AI chatbot that answers new associates' questions during their first week.\n\nWhich do you choose and WHY? Explain the impact it would have on your SC.",
+  "💡 QUESTION 16: Think about the most repetitive or frustrating task in your SC. Now imagine AI could help with it.\n\nDescribe the task, explain how AI or automation could improve it, and estimate how much time or effort it would save per shift. Be as specific as possible about your SC."
+];
+
+let current = 0, score = 0, streak = 0, maxStreak = 0, timeLeft = 12, timerInterval;
+let questionScores = [], bonusText = '', gameStartTime;
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function flash(text, color) {
+  const o = document.getElementById('overlay'), t = document.getElementById('overlayText');
+  t.textContent = text; t.style.color = color;
+  o.classList.add('active');
+  setTimeout(() => o.classList.remove('active'), 1000);
+}
+
+function startGame() {
+  current = 0; score = 0; streak = 0; maxStreak = 0; questionScores = [];
+  gameStartTime = Date.now();
+  show('quizScreen');
+  showQuestion();
+}
+
+function startTimer() {
+  timeLeft = 12;
+  updateTimerUI();
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    timeLeft -= 0.1;
+    updateTimerUI();
+    if (timeLeft <= 0) { clearInterval(timerInterval); timeUp(); }
+  }, 100);
+}
+
+function updateTimerUI() {
+  const pct = Math.max(0, (timeLeft / 12) * 100);
+  const fill = document.getElementById('timerFill');
+  fill.style.width = pct + '%';
+  fill.className = 'timer-fill' + (timeLeft <= 3 ? ' danger' : timeLeft <= 5 ? ' warn' : '');
+  document.getElementById('timerText').textContent = Math.ceil(Math.max(0, timeLeft));
+}
+
+function showQuestion() {
+  const q = questions[current];
+  document.getElementById('progress').style.width = ((current / questions.length) * 100) + '%';
+  document.getElementById('qNum').textContent = 'Question ' + (current + 1) + ' of ' + questions.length;
+  document.getElementById('qText').textContent = q.q;
+  document.getElementById('opts').innerHTML = q.opts.map((o, i) =>
+    '<button class="opt" onclick="answer(' + i + ')">' + o + '</button>').join('');
+  startTimer();
+}
+
+function timeUp() {
+  var btns = document.querySelectorAll('.opt');
+  btns.forEach(function(b) { b.disabled = true; });
+  btns[questions[current].ans].classList.add('correct');
+  streak = 0; updateStreak(); questionScores.push(0);
+  flash('⏱️ TIME UP!', '#e63946');
+  setTimeout(nextQ, 1400);
+}
+
+function answer(idx) {
+  clearInterval(timerInterval);
+  var q = questions[current];
+  var btns = document.querySelectorAll('.opt');
+  btns.forEach(function(b) { b.disabled = true; });
+  var correct = idx === q.ans;
+  btns[q.ans].classList.add('correct');
+  if (!correct) btns[idx].classList.add('wrong');
+
+  if (correct) {
+    var speedBonus = Math.round(timeLeft);
+    var streakBonus = Math.min(streak, 5) * 2;
+    var pts = 10 + speedBonus + streakBonus;
+    score += pts; streak++; maxStreak = Math.max(maxStreak, streak);
+    questionScores.push(pts);
+    flash('✅ +' + pts + ' pts!', '#2dc653');
+  } else {
+    streak = 0; questionScores.push(0);
+    flash('❌ Wrong!', '#e63946');
+  }
+  updateStreak();
+  setTimeout(nextQ, 1400);
+}
+
+function updateStreak() {
+  var el = document.getElementById('streak');
+  if (streak >= 2) { el.style.display = 'block'; document.getElementById('streakCount').textContent = streak; }
+  else { el.style.display = 'none'; }
+}
+
+function nextQ() {
+  current++;
+  if (current < questions.length) showQuestion();
+  else showBonus();
+}
+
+function showBonus() {
+  clearInterval(timerInterval);
+  document.getElementById('streak').style.display = 'none';
+  document.getElementById('bonusScenario').textContent =
+    bonusScenarios[Math.floor(Math.random() * bonusScenarios.length)];
+  show('bonusScreen');
+}
+
+function submitBonus() {
+  bonusText = document.getElementById('bonusAnswer').value.trim();
+  showResults();
+}
+
+function showResults() {
+  var correctCount = questionScores.filter(function(s) { return s > 0; }).length;
+  document.getElementById('totalScore').textContent = score + ' pts';
+  document.getElementById('breakdown').innerHTML =
+    '<div class="brow-r"><div>Correct answers</div><div>' + correctCount + ' / ' + questions.length + '</div></div>' +
+    '<div class="brow-r"><div>Quiz points</div><div>' + score + '</div></div>' +
+    '<div class="brow-r"><div>Max streak 🔥</div><div>' + maxStreak + '</div></div>' +
+    '<div class="brow-r"><div>Bonus round</div><div>' + (bonusText ? '✅ Submitted' : '❌ Skipped') + '</div></div>';
+  show('resultsScreen');
+}
+
+function submitScore() {
+  var alias = document.getElementById('aliasInput').value.trim();
+  if (!alias) { alert('Please enter your alias!'); return; }
+  var elapsed = Math.round((Date.now() - gameStartTime) / 1000);
+  var correctCount = questionScores.filter(function(s) { return s > 0; }).length;
+
+  var subject = encodeURIComponent('🎯 AI Knowledge Blitz — ' + alias);
+  var body = encodeURIComponent(
+    '🎯 AI KNOWLEDGE BLITZ — RESULTS\n' +
+    '================================\n\n' +
+    'Alias: ' + alias + '\n' +
+    'Score: ' + score + ' pts\n' +
+    'Correct: ' + correctCount + '/' + questions.length + '\n' +
+    'Max Streak: ' + maxStreak + '\n' +
+    'Time: ' + elapsed + 's\n\n' +
+    (bonusText ? '🧠 Q16 OPEN ANSWER:\n' + bonusText + '\n' : '🧠 Q16: Skipped\n')
+  );
+
+  window.open('mailto:mcelemin@amazon.es?subject=' + subject + '&body=' + body, '_self');
+
+  var msg = document.getElementById('submitMsg');
+  msg.style.display = 'block';
+  msg.innerHTML = '✅ Email opened! Send it to submit your score.';
+}
+</script>
+</body>
+</html>
